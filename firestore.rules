@@ -1,0 +1,14 @@
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // อนุญาตให้เฉพาะคนที่ Login แล้วเท่านั้น ที่จะอ่านหรือเขียนข้อมูลของตัวเองได้
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // อนุญาตให้ทุกคนอ่านคะแนน (Leaderboard) ได้ แต่ต้อง Login ก่อนถึงจะบันทึกคะแนนได้
+    match /scores/{scoreId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+    }
+  }
+}
